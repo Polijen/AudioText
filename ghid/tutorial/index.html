@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AudioCurs tutorial</title>
+<meta name="claude:search" content="An illustrated tutorial for AudioCurs, an app that turns PDFs, slides, Word files and scans into MP3 lessons. Flip switches to see what happens to a document, then follow the steps for converting files, sending the page to a friend, moving to Windows and fixing problems. White, black and grey with one yellow accent. Also: user guide, how it works, manual.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--soft:light-dark(#55554f,#b5b5ad);--slab:light-dark(#d8d8d4,#33332f);--line:light-dark(#111,#f3f3ef);--key:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.band>*{max-width:1160px;margin-inline:auto}
+.slab{background:var(--slab)}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;font-weight:500;margin:0 0 16px;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:500;margin:0 0 12px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+nav{display:flex;gap:24px;overflow-x:auto;padding:14px max(5vw,16px);border-block:2px solid var(--line);background:var(--bg)}
+nav a{flex:none;font-weight:500;text-decoration:none;padding-block:4px}
+nav a:hover{text-decoration:underline}
+img,svg{max-width:100%;height:auto;display:block}
+code{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--slab);padding:1px 6px;border-radius:4px}
+.slab code{background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* working model */
+#model{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 14px;border:2px solid var(--line);cursor:pointer;background:var(--bg)}
+.opts label:has(:checked){background:var(--ink);color:var(--bg)}
+.opts label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.two{grid-template-columns:1fr 1fr}
+#flow{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
+#flow li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 24px;padding:14px 12px;border-bottom:1px solid var(--line)}
+#flow b{font-weight:700}
+#flow .key{background:var(--key);color:#111}
+#flow .off{color:var(--soft)}
+#result{margin:18px 0 0;font-size:20px;line-height:1.35;font-weight:500;max-width:46ch}
+
+ol.steps{list-style:none;counter-reset:s;margin:24px 0 0;padding:0;display:grid;gap:18px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 16px}
+ol.steps li::before{content:counter(s);font-size:30px;line-height:1.05;font-weight:500}
+ol.steps p{margin:0}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,40px);margin-top:28px}
+figure{margin:0}
+figcaption{margin-top:12px;font-size:16px;line-height:1.45}
+.phones img{border-radius:18px;border:6px solid #111}
+.shot{border:2px solid var(--line)}
+audio{width:100%;max-width:560px;margin-top:6px}
+.said{display:grid;margin-top:20px;border-top:2px solid var(--line)}
+.said div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:4px 32px;padding:14px 0;border-bottom:1px solid var(--line)}
+.said span:first-child{color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin-top:18px}
+th,td{text-align:left;vertical-align:top;padding:14px 24px 14px 0;border-bottom:1px solid var(--line)}
+th{border-bottom-width:2px}
+@media(max-width:820px){
+  #model,.split{grid-template-columns:minmax(0,1fr)}
+  .phones{grid-template-columns:minmax(0,1fr)}.phones figure{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px;align-items:start}.phones figcaption{margin:0}
+}
+@media(max-width:600px){
+  #flow li,.said div{grid-template-columns:minmax(0,1fr)}
+  svg text{font-size:32px}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:700}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1>A document goes in, a lesson comes out</h1>
+    <p>AudioCurs reads PDFs, PowerPoint, Word, text files and scans, and turns them into MP3s of about ten minutes each. Your friend sends files from a phone, your laptop does the work, and Google Drive carries files between the two. You never both need to be online at the same time.</p>
+  </div>
+  <svg viewBox="0 0 1160 330" role="img" aria-label="A phone sends a document to Google Drive. The laptop collects it, makes the MP3 and sends it back the same way." style="margin-top:28px">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+    <rect x="0" y="290" width="1160" height="40" fill="var(--slab)"/>
+    <g fill="none" stroke="currentColor" stroke-width="4">
+      <rect x="70" y="50" width="130" height="240" rx="18" fill="var(--bg)"/><path d="M115 68h40"/><rect x="88" y="190" width="94" height="34" rx="6" fill="#ffe600"/><path d="M92 100h86M92 120h86M92 140h60"/>
+      <path d="M470 110h70l20 24h130v146H470z" fill="var(--bg)"/><path d="M470 160h220"/><path d="M545 190h45l20 20v52h-65zM590 190v20h20"/>
+      <rect x="880" y="80" width="230" height="160" rx="10" fill="var(--bg)"/><path d="M850 250h290l14 40H836z" fill="var(--bg)"/>
+      <path d="M925 160v0M945 138v44M965 118v84M985 144v32M1005 126v68M1025 108v104M1045 146v28M1065 156v8" stroke-width="8" stroke-linecap="round"/>
+      <path d="M222 140H448" marker-end="url(#a)"/><path d="M448 220H222" marker-end="url(#a)"/><path d="M712 140H858" marker-end="url(#a)"/><path d="M858 220H712" marker-end="url(#a)"/>
+    </g>
+    <g fill="currentColor" font-size="22" font-family="Hanken Grotesk,Helvetica,Arial,sans-serif" text-anchor="middle">
+      <text x="335" y="126">sends</text><text x="335" y="260">MP3s</text><text x="785" y="126">collects</text><text x="785" y="260">returns</text>
+      <text x="135" y="318">friend's phone</text><text x="580" y="318">Google Drive</text><text x="995" y="318">your laptop</text>
+    </g>
+  </svg>
+</header>
+<nav aria-label="Sections"><a href="#try">Try it</a><a href="#you">Convert your files</a><a href="#friend">Set up your friend</a><a href="#sound">What gets spoken</a><a href="#windows">On Windows</a><a href="#help">Fix a problem</a></nav>
+
+<section class="band slab" id="try">
+  <div><h2>What happens to a document</h2><p>Change the situation and follow the path. A step turns yellow where the outcome changes.</p></div>
+  <div id="model">
+    <form id="controls">
+      <fieldset><legend>The document</legend><div class="opts">
+        <label><input type="radio" name="doc" value="text" checked>Normal PDF or slides</label>
+        <label><input type="radio" name="doc" value="scan">Clear scan</label>
+        <label><input type="radio" name="doc" value="photo">Bad photo, or a scanned table</label>
+        <label><input type="radio" name="doc" value="blur">Page nobody could read</label></div></fieldset>
+      <fieldset><legend>Your laptop</legend><div class="opts two">
+        <label><input type="radio" name="laptop" value="on" checked>On</label><label><input type="radio" name="laptop" value="off">Off</label></div></fieldset>
+      <fieldset><legend>Microsoft's online voices</legend><div class="opts two">
+        <label><input type="radio" name="net" value="up" checked>Working</label><label><input type="radio" name="net" value="down">Down</label></div></fieldset>
+    </form>
+    <div aria-live="polite"><ol id="flow"></ol><p id="result"></p></div>
+  </div>
+</section>
+
+<section class="band" id="you">
+  <div class="split">
+    <div>
+      <h2>Convert your own files</h2>
+      <p>This works without Google and without your friend.</p>
+      <ol class="steps">
+        <li><div><h3>Start the app</h3><p>Open the <code>audiocurs</code> folder and double-click <code>start.command</code> on the Mac, or <code>start.bat</code> on Windows. A black window opens, then your page opens in the browser. Keep the black window open.</p></div></li>
+        <li><div><h3>Pick your voices once</h3><p>Press Listen to compare them, then choose one online and one offline voice. The choice saves itself.</p></div></li>
+        <li><div><h3>Drop the files on the page</h3><p>Turn on Private first if the text shouldn't go to Microsoft. That uses only the offline voice.</p></div></li>
+        <li><div><h3>Play, or open the folder</h3><p>The MP3s are also in <code>output</code> inside the app's folder. To hear them on your iPhone, send them with AirDrop.</p></div></li>
+      </ol>
+    </div>
+    <figure><img class="shot" src="app.jpg" width="1140" height="1120" alt="The AudioCurs page on the laptop, with a drop area for files, a finished document and the list of voices"><figcaption>Your page. This test document had scanned pages, so it also says how they were read.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band slab" id="friend">
+  <div>
+    <h2>Set up your friend in five minutes</h2>
+    <p>On your page, under Friend's page, press Copy link and send it. Say the 8-digit password on the phone instead of writing it next to the link. Then do these three things together.</p>
+    <div class="phones">
+      <figure><img src="p1.png" width="412" height="880" alt="Password screen"><figcaption><h3>Enter the password</h3>The phone normally remembers it. Ten wrong tries lock the page for 15 minutes.</figcaption></figure>
+      <figure><img src="p2.png" width="412" height="880" alt="Voice list with listen buttons"><figcaption><h3>Choose two voices</h3>One online and one offline. The page won't continue with only one.</figcaption></figure>
+      <figure><img src="p3.png" width="412" height="880" alt="A finished document with buttons to download the whole course or play each part"><figcaption><h3>Send a file, then listen</h3>Ascultă plays it on the page. Descarcă tot cursul saves the whole course on the phone as one MP3, which plays without internet and with the page closed.</figcaption></figure>
+    </div>
+    <h3 style="margin-top:36px">A spoken guide in Romanian</h3>
+    <p>It explains the same page by ear, in three and a half minutes. AudioCurs made it. The file to send is <code>ghid/Ghid AudioCurs.mp3</code> in the app's folder.</p>
+    <audio controls preload="none" src="ghid.mp3"></audio>
+  </div>
+</section>
+
+<section class="band" id="sound">
+  <div>
+    <h2>The text is rewritten for the ear</h2>
+    <p>Page headers, page numbers, links and footnote numbers are left out. Tables are read row by row. Abbreviations and numbers become words, as in these lines from a real course.</p>
+    <div class="said" lang="ro">
+      <div><span>Potrivit art. 288 TFUE</span><span>Potrivit articolului două sute optzeci și opt te-fe-u-e</span></div>
+      <div><span>Repere: Ratti, 148/78</span><span>Repere: Ratti, o sută patruzeci și opt pe șaptezeci și opt</span></div>
+      <div><span>1973 | Danemarca, Irlanda, Regatul Unit</span><span>O mie nouă sute șaptezeci și trei. State aderente: Danemarca, Irlanda, Regatul Unit</span></div>
+      <div><span>Pagina | 2</span><span>(nothing)</span></div>
+    </div>
+    <p style="margin-top:16px">Long documents are split at chapter titles into files of about ten minutes. You can change that under Length of the MP3 files.</p>
+  </div>
+</section>
+
+<section class="band slab" id="windows">
+  <div class="split">
+    <div>
+      <h2>Move it to the Windows laptop</h2>
+      <p>Not tried on a real Windows machine yet. All the packages it needs exist for Windows, so expect it to work, but test it before you count on it.</p>
+    </div>
+    <ol class="steps" style="margin-top:0">
+      <li><p>Copy the <code>audiocurs</code> folder, but leave out the hidden <code>.venv</code> folder. That one only works on the Mac.</p></li>
+      <li><p>Open PowerShell and run <code>winget install jdx.mise</code>.</p></li>
+      <li><p>For difficult scans, also run <code>winget install Ollama.Ollama</code>.</p></li>
+      <li><p>Double-click <code>start.bat</code>. The first start downloads Python and the voices, so it needs internet.</p></li>
+      <li><p>On the page, under Scanned PDFs, press Download the model (6.1 GB).</p></li>
+    </ol>
+  </div>
+  <p style="margin-top:28px">Your friend's link stays the same. If both laptops are on, each document is still converted only once. Keep the <code>data</code> folder to yourself, because it holds the keys to the friend's page.</p>
+</section>
+
+<section class="band" id="help">
+  <div>
+    <h2>When something looks wrong</h2>
+    <table class="stack">
+      <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>Your friend's page says Calculatorul este oprit</td><td>Start the app, and stop the laptop from going to sleep. The files are safe in the meantime.</td></tr>
+        <tr><td>Some parts have a different voice</td><td>Microsoft's service stopped answering, so the offline voice took over. Convert the file again later if it matters.</td></tr>
+        <tr><td>The recording says a page couldn't be read</td><td>Ask for a sharper scan. The app stays silent rather than guess, because on an unreadable page the AI once invented a treaty.</td></tr>
+        <tr><td>Old Office format</td><td>Open the file and save it as .pptx or .docx.</td></tr>
+        <tr><td>A phone or the link got lost</td><td>Press New password on your page. Every phone is logged out.</td></tr>
+        <tr><td>The browser says the app isn't running</td><td>Start it again, then reload the page.</td></tr>
+        <tr><td>You want newer versions</td><td>In the app's folder run <code>mise run update</code>. It updates the libraries and then tests them.</td></tr>
+      </tbody>
+    </table>
+    <h3 style="margin-top:32px">Good to remember</h3>
+    <p>Scans can contain small mistakes that nobody announces, so check important numbers and names in the original. Online voices send the text to Microsoft. Everything your friend sends also passes through your Google Drive.</p>
+  </div>
+</section>
+
+<script>
+{
+  const form = document.getElementById('controls'), flow = document.getElementById('flow'), result = document.getElementById('result');
+  const read = {
+    text: ['The text is already in the file, so it is read in seconds.', false],
+    scan: ['Tesseract, the fast reader, recognises the words. A 7-page scan took 16 seconds.', false],
+    photo: ['The fast reader struggles, so an AI model on your laptop reads the page. It takes 1 to 2 minutes, and its text is used only if the fast reader confirms it.', true],
+    blur: ['Neither reader is sure. The page is skipped, and the recording says which one it was.', true]
+  };
+  function draw() {
+    const { doc, laptop, net } = Object.fromEntries(new FormData(form)), on = laptop === 'on', up = net === 'up';
+    const steps = [
+      ['Your friend sends it', 'From the page on their phone.', ''],
+      ['Google Drive keeps it', on ? 'Your laptop asks for new files every 15 seconds.' : 'It waits here safely until your laptop is on, even for days.', on ? '' : 'key'],
+      ['Your laptop reads it', on ? read[doc][0] : 'Not yet.', !on ? 'off' : read[doc][1] ? 'key' : ''],
+      ['The text is prepared', on ? 'Headers go, and abbreviations and numbers become words.' : 'Not yet.', on ? '' : 'off'],
+      ['A voice speaks it', !on ? 'Not yet.' : up ? 'The chosen online voice. A 19-minute lesson took about 9 minutes.' : 'The app tries four times, then uses the chosen offline voice for this part and the rest.', !on ? 'off' : up ? '' : 'key'],
+      ['Your friend listens', on ? 'Each part appears on the phone as soon as it is ready.' : 'Not yet.', on ? '' : 'off']
+    ];
+    flow.innerHTML = steps.map(([a, b, c]) => `<li class="${c}"><b>${a}</b><span>${b}</span></li>`).join('');
+    result.textContent = !on ? 'Result: nothing is lost. The document is converted when you start the app.'
+      : doc === 'blur' ? 'Result: a lesson that openly says which page is missing.'
+      : doc === 'text' ? (up ? 'Result: a complete lesson in the online voice.' : 'Result: a complete lesson in the offline voice.')
+      : `Result: a lesson in the ${up ? 'online' : 'offline'} voice that begins by saying the document is a scan.`;
+  }
+  form.addEventListener('change', draw);
+  form.addEventListener('submit', event => event.preventDefault());
+  draw();
+}
+</script>
+</body>
+</html>

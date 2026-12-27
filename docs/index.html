@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qVctkrVJvxVVz5ZL5UPMr8o3mMYnq3Pr3p9qReYwTnI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AudioCurs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<style>
+:root {
+  --bg: #11151c; --panel: #1b222d; --line: #38445a; --text: #f6f2e7; --soft: #b9c1ce;
+  --accent: #ffc94d; --on-accent: #1a1500; --good: #8fdc9f; --bad: #ff9d8f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; cursor: pointer; text-decoration: none;
+  background: transparent; color: var(--text); border: 2px solid var(--line); border-radius: 12px; padding: .5em 1em; font-weight: 600;
+}
+button:hover, .button:hover { border-color: var(--accent); }
+button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
+a { color: var(--accent); }
+.soft { color: var(--soft); }
+.bad { color: var(--bad); }
+.good { color: var(--good); }
+
+.voices { display: grid; gap: 1.4em; }
+.voices fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.voices legend { font-weight: 700; padding: 0; margin-bottom: .5em; }
+.voice { display: flex; gap: .6em; margin-bottom: .5em; }
+.voice label {
+  flex: 1; display: flex; align-items: center; gap: .7em; cursor: pointer; min-width: 0;
+  border: 2px solid var(--line); border-radius: 12px; padding: .5em .9em;
+}
+.voice label:has(:checked) { border-color: var(--accent); background: #2b2819; }
+.voice input { width: 1.3em; height: 1.3em; accent-color: var(--accent); flex: none; margin: 0; }
+.voice b { white-space: nowrap; }
+
+.toggle { display: flex; align-items: center; gap: .8em; cursor: pointer; }
+.toggle input { appearance: none; flex: none; width: 3em; height: 1.7em; border-radius: 1em; background: var(--line); position: relative; margin: 0; cursor: pointer; }
+.toggle input::after { content: ""; position: absolute; top: .2em; left: .2em; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--text); transition: left .15s; }
+.toggle input:checked { background: var(--accent); }
+.toggle input:checked::after { left: 1.5em; background: var(--on-accent); }
+
+progress { appearance: none; width: 100%; height: .6em; border: 0; border-radius: 1em; overflow: hidden; background: var(--line); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--accent); }
+progress::-moz-progress-bar { background: var(--accent); }
+
+.doc { background: var(--panel); border-radius: 16px; padding: 1em; display: grid; gap: .7em; }
+.doc h3 { overflow-wrap: anywhere; }
+.part { display: flex; align-items: center; gap: .6em; border-top: 1px solid var(--line); padding-top: .6em; }
+.part > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.player { position: sticky; bottom: 0; background: var(--panel); border-top: 3px solid var(--accent); padding: .8em 1em; display: grid; gap: .6em; }
+.player audio { width: 100%; }
+.player .row { display: flex; flex-wrap: wrap; gap: .5em; }
+.player .row button { flex: 1; min-width: 4.2em; padding: .4em .3em; }
+.player button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+body { font: 400 22px/1.5 "Atkinson Hyperlegible Next", Verdana, system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 40px; }
+h1 { font-size: 40px; }
+h2 { font-size: 30px; margin-bottom: 16px; }
+section, form { display: grid; gap: 18px; }
+section h2, form h2 { margin: 0; }
+#password { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 12px 18px; font-size: 34px; letter-spacing: .12em; width: 100%; }
+button, .button { min-height: 68px; }
+.voice label { min-height: 68px; }
+.wide { width: 100%; font-size: 26px; min-height: 92px; }
+.notice { border-left: 6px solid var(--accent); padding-left: 16px; }
+.part { flex-wrap: wrap; }
+.part > span { flex-basis: 100%; }
+.part button { flex: 1; }
+.all { width: 100%; }
+#files { display: grid; gap: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>AudioCurs</h1><p id="computer" class="soft" aria-live="polite">Se încarcă…</p></header>
+  <p id="message" class="notice" role="alert" hidden></p>
+
+  <form id="loginSection" hidden>
+    <h2>Parola</h2>
+    <p>Scrie parola primită împreună cu linkul. Telefonul o ține minte.</p>
+    <input id="password" inputmode="numeric" autocomplete="current-password" aria-label="Parola" required>
+    <button class="primary wide">Intră</button>
+  </form>
+
+  <section id="voiceSection" hidden>
+    <h2>Alege vocile</h2>
+    <p>Alege o voce online și una offline. Vocea offline este folosită când serviciul online nu merge.</p>
+    <div id="voices"></div>
+    <label class="toggle"><input type="checkbox" id="preferOnline" role="switch" checked><span>Folosește vocea online când se poate</span></label>
+    <button id="saveVoices" class="primary wide">Salvează vocile</button>
+  </section>
+
+  <section id="sendSection" hidden>
+    <h2>Trimite documente</h2>
+    <p class="soft">PDF, PowerPoint, Word sau text, cel mult 35 MB fiecare.</p>
+    <label class="toggle"><input type="checkbox" id="private" role="switch"><span>Document privat: folosește doar vocea offline</span></label>
+    <input type="file" id="picker" multiple accept=".pdf,.pptx,.docx,.txt,.md" hidden>
+    <button id="choose" class="primary wide">Alege fișiere</button>
+    <p id="uploading" aria-live="polite" hidden></p>
+    <p><span id="currentVoices" class="soft"></span></p>
+    <button id="changeVoices">Schimbă vocile</button>
+  </section>
+
+  <section id="filesSection" hidden>
+    <h2>Documentele tale</h2>
+    <div id="files"></div>
+    <p><a id="folder" target="_blank" rel="noopener">Deschide folderul în Google Drive</a></p>
+  </section>
+</main>
+<div id="player"></div>
+
+<script>
+// Shared by the friend's page and the page on this computer.
+function make(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (key in node && !key.startsWith('aria')) node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.filter(c => c !== null && c !== undefined));
+  return node;
+}
+
+let sampleAudio = null, sampleButton = null;
+function stopSample() {
+  if (sampleAudio) sampleAudio.pause();
+  if (sampleButton) sampleButton.textContent = sampleButton.dataset.idle;
+  sampleAudio = sampleButton = null;
+}
+
+/** Voice list with a listen button for each voice. sampleUrl(id) returns, or promises, an audio address. */
+function voicePicker(container, voices, choice, words, sampleUrl) {
+  container.className = 'voices';
+  container.replaceChildren(...['ro', 'multi', 'offline'].map(group => {
+    const field = group === 'offline' ? 'offline' : 'online';
+    return make('fieldset', {}, make('legend', {}, words[group]), ...voices.filter(v => v.group === group).map(v => {
+      const name = `${v.name}, ${words[v.gender]}`;
+      const listen = make('button', { type: 'button', 'aria-label': `${words.listen}: ${name}` }, words.listen);
+      listen.dataset.idle = words.listen;
+      listen.addEventListener('click', async () => {
+        const same = sampleButton === listen;
+        stopSample();
+        if (same) return;
+        sampleButton = listen;
+        listen.textContent = words.loading;
+        try {
+          const url = await sampleUrl(v.id);
+          if (sampleButton !== listen) return;
+          sampleAudio = new Audio(url);
+          sampleAudio.addEventListener('ended', stopSample);
+          await sampleAudio.play();
+          listen.textContent = words.stop;
+        } catch (error) {
+          if (sampleButton === listen) stopSample();
+          words.failed(error);
+        }
+      });
+      return make('div', { className: 'voice' }, listen, make('label', {},
+        make('input', { type: 'radio', name: field, value: v.id, checked: choice && choice[field] === v.id }),
+        make('span', {}, make('b', {}, v.name), ' ', make('span', { className: 'soft' }, words[v.gender]))));
+    }));
+  }));
+}
+
+function pickedVoice(container, field) {
+  const input = container.querySelector(`input[name="${field}"]:checked`);
+  return input ? input.value : null;
+}
+
+/** One player for the whole page. It continues with the next part by itself. */
+class Player {
+  constructor(box, words) {
+    this.audio = make('audio', { controls: true, preload: 'auto' });
+    this.title = make('p', { 'aria-live': 'polite' });
+    this.speeds = [0.8, 1, 1.25, 1.5].map(speed => make('button', {
+      type: 'button', 'aria-pressed': String(speed === 1), 'aria-label': `${words.speed} ${speed}`,
+      onclick: () => {
+        this.speed = speed;
+        this.audio.playbackRate = speed;
+        this.speeds.forEach(b => b.setAttribute('aria-pressed', String(Number(b.value) === speed)));
+      }, value: speed
+    }, `${speed}×`));
+    const jump = (seconds, label) => make('button', { type: 'button', 'aria-label': label, onclick: () => { this.audio.currentTime += seconds; } },
+      `${seconds > 0 ? '+' : '−'}${Math.abs(seconds)} s`);
+    this.box = box;
+    this.words = words;
+    this.speed = 1;
+    this.audio.addEventListener('ended', () => { if (this.list[this.index + 1]) this.play(this.list, this.index + 1); });
+    box.className = 'player';
+    box.replaceChildren(this.title, this.audio, make('div', { className: 'row' }, jump(-15, words.back), jump(15, words.forward), ...this.speeds));
+    box.hidden = true;
+  }
+
+  /** list: [{title, url: () => address or promise}] */
+  async play(list, index) {
+    stopSample();
+    Object.assign(this, { list, index });
+    const item = list[index];
+    this.box.hidden = false;
+    this.audio.pause();
+    this.title.textContent = `${this.words.loading} ${item.title}`;
+    try {
+      const url = await item.url();
+      if (this.list !== list || this.index !== index) return;
+      this.audio.src = url;
+      this.audio.playbackRate = this.audio.defaultPlaybackRate = this.speed;
+      this.title.textContent = item.title;
+      await this.audio.play();
+    } catch (error) {
+      if (error.name !== 'AbortError' && this.list === list && this.index === index) this.title.textContent = this.words.failed;
+    }
+  }
+}
+
+const VOICES = [{"id": "alina", "name": "Alina", "gender": "f", "group": "ro"}, {"id": "emil", "name": "Emil", "gender": "m", "group": "ro"}, {"id": "ava", "name": "Ava", "gender": "f", "group": "multi"}, {"id": "emma", "name": "Emma", "gender": "f", "group": "multi"}, {"id": "andrew", "name": "Andrew", "gender": "m", "group": "multi"}, {"id": "brian", "name": "Brian", "gender": "m", "group": "multi"}, {"id": "william", "name": "William", "gender": "m", "group": "multi"}, {"id": "f1", "name": "F1", "gender": "f", "group": "offline"}, {"id": "f4", "name": "F4", "gender": "f", "group": "offline"}, {"id": "f5", "name": "F5", "gender": "f", "group": "offline"}, {"id": "m1", "name": "M1", "gender": "m", "group": "offline"}, {"id": "m4", "name": "M4", "gender": "m", "group": "offline"}, {"id": "m5", "name": "M5", "gender": "m", "group": "offline"}];
+const $ = id => document.getElementById(id);
+const MAX_BYTES = 35 * 1024 * 1024;
+
+// Private browsing can block storage; then the password is asked again next time.
+const recall = name => { try { return localStorage.getItem(name) || ''; } catch (blocked) { return ''; } };
+const keep = (name, value) => { try { localStorage.setItem(name, value); } catch (blocked) { /* ask again */ } };
+
+// The private link ends in #script.key. Browsers never send that part to the site that hosts this page.
+const GOOGLE = 'https://script.google.com/macros/s/';
+const LINK = /^#?([\w-]{20,})\.([\w-]{10,})$/;
+const [, SCRIPT, KEY] = location.hash.match(LINK) || (location.hash.length < 2 && recall('audiocurs-link').match(LINK)) || [];
+if (SCRIPT) keep('audiocurs-link', `${SCRIPT}.${KEY}`);
+addEventListener('hashchange', () => location.reload());
+
+let session = recall('audiocurs-session ' + SCRIPT); // per script, so another link never receives this session
+function remember(value) {
+  session = value;
+  keep('audiocurs-session ' + SCRIPT, value);
+}
+
+/** Asks the script at Google. Sending no cookies matters: with several Google accounts in one browser, Google refuses the page. */
+async function run(action, data) {
+  let reply;
+  for (let tries = action === 'upload' || action === 'login' ? 1 : 2; !reply; tries--) {
+    try {
+      const response = await fetch(`${GOOGLE}${SCRIPT}/exec`, {
+        method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ friendKey: KEY, session, action, data: data || {} })
+      });
+      reply = await response.json();
+    } catch (error) {
+      if (tries <= 1) throw new Error('Nu am putut ajunge la Google. Verifică internetul și încearcă din nou.');
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+  if (!reply.ok) throw new Error(reply.error);
+  return reply.data;
+}
+async function call(action, data) {
+  try {
+    return await run(action, data);
+  } catch (error) {
+    if (!String(error && error.message).includes('LOGIN_REQUIRED')) throw error;
+    remember('');
+    state = null;
+    for (const id of ['voiceSection', 'sendSection', 'filesSection']) $(id).hidden = true;
+    $('loginSection').hidden = false;
+    $('computer').textContent = '';
+    throw new Error('Scrie parola ca să continui.');
+  }
+}
+
+function say(text) {
+  $('message').textContent = text;
+  $('message').hidden = !text;
+  if (text) $('message').scrollIntoView({ block: 'center' });
+}
+const explain = error => say(String((error && error.message) || error).replace(/^Error:\s*/, ''));
+
+const audio = new Map();
+/** Fetches audio once and keeps it, so playing and downloading don't load it twice. */
+function getAudio(cacheKey, action, data) {
+  if (!audio.has(cacheKey)) {
+    const loading = call(action, data).then(base64 => {
+      const blob = new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type: 'audio/mpeg' });
+      return { blob, url: URL.createObjectURL(blob) };
+    });
+    loading.catch(() => audio.delete(cacheKey));
+    audio.set(cacheKey, loading);
+  }
+  return audio.get(cacheKey);
+}
+const audioUrl = (...request) => getAudio(...request).then(found => found.url);
+const partAudio = (job, n) => getAudio(`${job.id} ${n}`, 'audio', { job: job.id, n });
+
+const player = new Player($('player'), {
+  loading: 'Se încarcă:', failed: 'Nu am putut reda fișierul. Încearcă din nou.', speed: 'Viteza',
+  back: 'Înapoi 15 secunde', forward: 'Înainte 15 secunde'
+});
+
+let state = null, editing = false, shown = '';
+const voiceName = id => (VOICES.find(v => v.id === id) || { name: id }).name;
+
+function showVoices() {
+  voicePicker($('voices'), VOICES, state.voices, {
+    ro: 'Voci online românești', multi: 'Voci online multilingve', offline: 'Voci offline',
+    f: 'feminină', m: 'masculină', listen: 'Ascultă', stop: 'Oprește', loading: 'Se încarcă…', failed: explain
+  }, id => audioUrl('sample ' + id, 'sample', { voice: id }));
+  if (state.voices) $('preferOnline').checked = state.voices.prefer_online;
+}
+
+const STATUS = { waiting: 'În așteptare', working: 'Se transformă în audio', done: 'Gata', error: 'Nu a reușit' };
+
+function drawFile(job) {
+  const list = job.audio.map((part, n) => ({ title: part.title, url: () => partAudio(job, n).then(found => found.url) }));
+  return make('article', { className: 'doc' },
+    make('h3', {}, job.name),
+    make('p', { className: job.status === 'done' ? 'good' : job.status === 'error' ? 'bad' : '' },
+      STATUS[job.status] + (job.status === 'working' ? `, ${job.percent}%` : '') + (job.error ? `. ${job.error}` : '')),
+    job.status === 'working' ? make('progress', { max: 100, value: job.percent, 'aria-label': 'Progres' }) : null,
+    job.fellBack ? make('p', { className: 'soft' }, 'Serviciul online nu a mers până la capăt, așa că am folosit și vocea offline.') : null,
+    job.status === 'done' && job.audio.length > 1 ? make('button', { type: 'button', className: 'all', onclick: event => downloadAll(event.currentTarget, job) },
+      allLabel(job)) : null,
+    ...job.audio.map((part, n) => make('div', { className: 'part' },
+      make('span', {}, `${part.title} `, make('span', { className: 'soft' }, `(${Math.max(1, Math.round(part.minutes))} min)`)),
+      make('button', { type: 'button', className: 'primary', 'aria-label': `Ascultă ${part.title}`, onclick: () => player.play(list, n) }, 'Ascultă'),
+      make('button', { type: 'button', 'aria-label': `Descarcă ${part.title}`, onclick: event => download(event.currentTarget, list[n], part.file) }, 'Descarcă'))));
+}
+
+const allLabel = job => `Descarcă tot cursul (${Math.max(1, Math.round(job.audio.reduce((sum, part) => sum + part.minutes, 0)))} min)`;
+const MAX_JOINED_MINUTES = 120;
+
+const save = (url, file) => make('a', { href: url, download: file }).click();
+
+/** The MP3 frames without the title tag in front, and a code for their format: only equal formats can be joined. */
+async function frames(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const tagged = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33; // "ID3"
+  const start = tagged ? 10 + (bytes[6] << 21 | bytes[7] << 14 | bytes[8] << 7 | bytes[9]) : 0;
+  return { data: bytes.subarray(start), format: `${bytes[start + 1]} ${bytes[start + 2] & 0xfc} ${bytes[start + 3] >> 6}` };
+}
+
+/** A small ID3 tag, so that music players show the name of the course. */
+function titleTag(title) {
+  const frame = (id, text) => {
+    const body = [1, 0xff, 0xfe];
+    for (let i = 0; i < text.length; i++) body.push(text.charCodeAt(i) & 255, text.charCodeAt(i) >> 8);
+    return [...id].map(c => c.charCodeAt(0)).concat([24, 16, 8, 0].map(shift => body.length >> shift & 255), 0, 0, body);
+  };
+  const content = [...frame('TIT2', title), ...frame('TALB', title), ...frame('TPE1', 'AudioCurs')];
+  return new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0, ...[21, 14, 7, 0].map(shift => content.length >> shift & 127), ...content]);
+}
+
+/** Saves the whole course as one MP3, or as a few when it is very long or uses two voices. */
+async function downloadAll(button, job) {
+  button.disabled = true;
+  try {
+    const files = [];
+    for (const [n, part] of job.audio.entries()) {
+      button.textContent = `Se pregătește partea ${n + 1} din ${job.audio.length}…`;
+      const { data, format } = await frames((await partAudio(job, n)).blob);
+      const last = files[files.length - 1];
+      if (last && last.format === format && last.minutes + part.minutes <= MAX_JOINED_MINUTES) {
+        last.data.push(data);
+        last.minutes += part.minutes;
+      } else files.push({ format, minutes: part.minutes, data: [data] });
+    }
+    const name = job.name.replace(/\.[^.]+$/, '').replace(/[<>:"/\\|?*\s]+/g, ' ').trim() || 'Curs';
+    for (const [n, file] of files.entries()) {
+      const title = files.length > 1 ? `${name} - ${n + 1} din ${files.length}` : name;
+      const url = URL.createObjectURL(new Blob([titleTag(title), ...file.data], { type: 'audio/mpeg' }));
+      if (n) await new Promise(resolve => setTimeout(resolve, 1500));
+      save(url, `${title}.mp3`);
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+    }
+    button.textContent = 'S-a descărcat';
+    setTimeout(() => { button.textContent = allLabel(job); }, 6000);
+  } catch (error) {
+    explain(error);
+    button.textContent = allLabel(job);
+  }
+  button.disabled = false;
+}
+
+async function download(button, item, file) {
+  button.disabled = true;
+  button.textContent = 'Se încarcă…';
+  try {
+    save(await item.url(), file);
+  } catch (error) { explain(error); }
+  button.disabled = false;
+  button.textContent = 'Descarcă';
+}
+
+function draw() {
+  $('computer').textContent = state.computerOn
+    ? 'Calculatorul este pornit. Fișierele se transformă imediat.'
+    : 'Calculatorul este oprit. Poți trimite fișiere, iar ele așteaptă până când este pornit.';
+  const choosing = editing || !state.voices;
+  if (choosing && $('voiceSection').hidden) showVoices();
+  $('voiceSection').hidden = !choosing;
+  $('sendSection').hidden = choosing;
+  if (state.voices) {
+    $('currentVoices').textContent = `Vocile tale: ${voiceName(state.voices.online)} online și ${voiceName(state.voices.offline)} offline.` +
+      (state.voices.prefer_online ? '' : ' Acum se folosește doar vocea offline.');
+  }
+  $('filesSection').hidden = !state.jobs.length;
+  $('folder').href = /^https:\/\/drive\.google\.com\//.test(state.folderUrl) ? state.folderUrl : 'https://drive.google.com';
+  const now = JSON.stringify(state.jobs);
+  if (now !== shown) { // redraw only on change, so a screen reader doesn't lose its place
+    shown = now;
+    $('files').replaceChildren(...state.jobs.map(drawFile));
+  }
+}
+
+async function refresh() {
+  try {
+    state = await call('state');
+    draw();
+  } catch (error) {
+    if (!state && $('loginSection').hidden) explain(error);
+  }
+}
+
+$('loginSection').onsubmit = async event => {
+  event.preventDefault();
+  const button = $('loginSection').querySelector('button');
+  button.disabled = true;
+  try {
+    remember(await run('login', { password: $('password').value }));
+    $('password').value = '';
+    $('loginSection').hidden = true;
+    $('computer').textContent = 'Se încarcă…';
+    say('');
+    await refresh();
+  } catch (error) { explain(error); }
+  button.disabled = false;
+};
+
+$('changeVoices').onclick = () => { editing = true; draw(); $('voiceSection').scrollIntoView(); };
+$('saveVoices').onclick = async () => {
+  const online = pickedVoice($('voices'), 'online'), offline = pickedVoice($('voices'), 'offline');
+  if (!online || !offline) return say(!online ? 'Alege și o voce online.' : 'Alege și o voce offline.');
+  stopSample();
+  $('saveVoices').disabled = true;
+  try {
+    state.voices = await call('saveVoices', { online, offline, prefer_online: $('preferOnline').checked });
+    say('');
+    editing = false;
+    draw();
+    scrollTo(0, 0);
+  } catch (error) { explain(error); }
+  $('saveVoices').disabled = false;
+};
+
+const readBase64 = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.split(',')[1] || '');
+  reader.onerror = () => reject(new Error('Fișierul nu a putut fi citit.'));
+  reader.readAsDataURL(file);
+});
+
+$('choose').onclick = () => $('picker').click();
+$('picker').onchange = async () => {
+  const files = [...$('picker').files], problems = [];
+  $('picker').value = '';
+  $('choose').disabled = true;
+  $('uploading').hidden = false;
+  say('');
+  for (const [n, file] of files.entries()) {
+    $('uploading').textContent = `Se trimite ${n + 1} din ${files.length}: ${file.name}`;
+    try {
+      if (file.size > MAX_BYTES) throw new Error('este mai mare de 35 MB. Pune-l direct în folderul din Google Drive.');
+      await call('upload', { name: file.name, priv: $('private').checked, base64: await readBase64(file) });
+    } catch (error) {
+      problems.push(`${file.name}: ${String((error && error.message) || error).replace(/^Error:\s*/, '')}`);
+    }
+  }
+  $('private').checked = false;
+  $('uploading').textContent = files.length > problems.length ? 'Fișierele au fost trimise.' : '';
+  if (problems.length) say(problems.join(' '));
+  $('choose').disabled = false;
+  await refresh();
+};
+
+if (SCRIPT) refresh();
+else {
+  $('computer').textContent = '';
+  say('Linkul nu este complet. Cere din nou linkul întreg și deschide-l.');
+}
+setInterval(() => { if (!document.hidden && state) refresh(); }, 20000);
+</script>
+</body>
+</html>

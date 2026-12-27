@@ -1,0 +1,43 @@
+Bine ai venit la AudioCurs. Aplicația transformă cursurile și prezentările în lecții audio, pe care le poți asculta pe telefon. Ghidul durează câteva minute și îl poți asculta de câte ori vrei.
+
+# Prima intrare
+
+Ai primit un link și o parolă din opt cifre. Deschide linkul pe telefon. Scrie parola în câmpul mare din mijlocul paginii, apoi apasă butonul galben, Intră. De obicei, telefonul ține minte parola, așa că o scrii o singură dată.
+
+# Alegerea vocilor
+
+Vei vedea o listă de voci. În stânga fiecărei voci este butonul Ascultă, care redă o mostră scurtă. Pentru a alege o voce, apasă pe numele ei.
+
+Trebuie să alegi două voci: una online și una offline. Vocile online sună mai natural. Vocea offline este rezerva, pentru momentele în care serviciul online nu merge.
+
+La final, apasă butonul galben, Salvează vocile. Le poți schimba oricând, cu butonul Schimbă vocile.
+
+# Trimiterea unui document
+
+Apasă butonul mare și galben, Alege fișiere. Alege unul sau mai multe documente de pe telefon. Merg fișierele PDF, PowerPoint, Word și text. Așteaptă mesajul: Fișierele au fost trimise.
+
+Dacă documentul este personal, pornește înainte comutatorul Document privat. Atunci se folosește doar vocea offline.
+
+# Cât durează
+
+În partea de sus a paginii scrie dacă calculatorul este pornit sau oprit. Dacă este pornit, documentul începe să fie transformat în cel mult un minut. Dacă este oprit, documentul așteaptă în siguranță. Poți suna ca să fie pornit calculatorul.
+
+Un curs de douăzeci de minute este gata în aproximativ zece minute. Lecțiile lungi sunt împărțite în părți, iar prima parte poate fi ascultată înainte să fie gata restul.
+
+# Ascultarea
+
+Coboară la titlul Documentele tale. Lângă fiecare parte sunt două butoane. Ascultă pornește lecția imediat. Descarcă o salvează pe telefon, ca să o poți asculta oriunde, fără internet și cu pagina închisă.
+
+Dacă un curs are mai multe părți, deasupra lor este butonul Descarcă tot cursul. El salvează tot cursul într-un singur fișier. Fișierele descărcate se găsesc de obicei pe telefon, în folderul Descărcări.
+
+Când pornești o lecție, în partea de jos apare un player. Poți sări înapoi sau înainte cu cincisprezece secunde. Poți schimba și viteza: mai lent, normal sau mai rapid. Când se termină o parte, următoarea pornește singură.
+
+# Documentele scanate
+
+Unele documente sunt poze ale paginilor. Înregistrarea te anunță la început dacă documentul este scanat. Textul poate conține greșeli, așa că verifică numerele, datele și numele importante cu ajutorul cuiva.
+
+Dacă o pagină nu poate fi citită, înregistrarea spune care este. Cere atunci o copie mai clară.
+
+# Pe scurt
+
+Deschizi linkul. Alegi fișierul. Aștepți puțin. Apeși Ascultă. Spor la învățat!

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AudioCurs</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23ffc94d'/><path d='M4 6v4h2l3 3V3L6 6zM11 5q2 3 0 6' fill='%231a1500'/></svg>">
+<style>
+/*{{COMMON_CSS}}*/
+body { font: 400 17px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 28px 40px; grid-template-columns: minmax(0, 1fr) 380px; }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+h1 { font-size: 30px; }
+h2 { font-size: 21px; margin-bottom: 12px; }
+.stack { display: grid; gap: 28px; align-content: start; min-width: 0; }
+#drop { border: 3px dashed var(--line); border-radius: 18px; padding: 34px 20px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+#drop.over { border-color: var(--accent); background: #2b2819; }
+#drop strong { font-size: 21px; }
+.toggle { text-align: left; }
+#mine, #friends { display: grid; gap: 14px; }
+.doc h3 { font-size: 17px; }
+.doc .head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.doc .head h3 { flex: 1; min-width: 200px; }
+.doc button { padding: .3em .8em; border-radius: 9px; }
+.voice button { padding: .3em .8em; }
+.settings { display: grid; gap: 18px; }
+select, input[type=url] { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: .5em .7em; width: 100%; }
+#setup { display: grid; gap: 16px; }
+#setup ol { margin: 0; padding-left: 1.3em; display: grid; gap: 12px; }
+#setup form { display: flex; gap: 8px; margin-top: 6px; }
+#setup form button { flex: none; }
+#friendLink { overflow-wrap: anywhere; }
+#friendPassword { font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+#connected { display: grid; gap: 10px; justify-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>AudioCurs</h1><p id="engine" class="soft" aria-live="polite"></p></header>
+
+  <div class="stack">
+    <section>
+      <h2>Convert on this computer</h2>
+      <div id="drop">
+        <strong>Drop PDF, PowerPoint, Word or text files here</strong>
+        <button id="choose" class="primary">Choose files</button>
+        <input type="file" id="picker" multiple accept=".pdf,.pptx,.docx,.txt,.md" hidden>
+        <label class="toggle"><input type="checkbox" id="private" role="switch"><span>Private: use only the offline voice</span></label>
+      </div>
+      <p id="message" class="bad" role="alert"></p>
+    </section>
+    <section id="mineSection" hidden><h2>My documents</h2><div id="mine"></div></section>
+    <section id="friendsSection" hidden><h2>Friend's documents</h2><div id="friends"></div></section>
+  </div>
+
+  <div class="stack">
+    <section class="settings">
+      <h2 style="margin:0">My voices</h2>
+      <label class="toggle"><input type="checkbox" id="preferOnline" role="switch"><span>Use the online voice when possible</span></label>
+      <div id="voices"></div>
+      <label>Length of the MP3 files
+        <select id="split">
+          <option value="auto">About 10 minutes each</option>
+          <option value="chapters">One file per chapter</option>
+          <option value="one">As long as possible (up to 45–60 minutes)</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="settings">
+      <h2 style="margin:0">Scanned PDFs</h2>
+      <label class="toggle"><input type="checkbox" id="scanModel" role="switch"><span>Use AI for scanned pages that are hard to read</span></label>
+      <p id="scanState" class="soft" aria-live="polite"></p>
+      <button id="scanDownload" hidden></button>
+    </section>
+
+    <section id="setup">
+      <h2 style="margin:0">Friend's page</h2>
+      <p id="friendState" aria-live="polite"></p>
+      <div id="connected" hidden>
+        <p class="soft">Send your friend this private link:</p>
+        <p><a id="friendLink" target="_blank" rel="noopener"></a></p>
+        <button id="copyLink">Copy link</button>
+        <p class="soft">Tell them the password separately, for example on the phone:</p>
+        <p id="friendPassword"></p>
+        <button id="newPassword">New password (logs all phones out)</button>
+      </div>
+      <details id="steps">
+        <summary>Setup steps</summary>
+        <ol style="margin-top:12px">
+          <li>Paste the link of a Google Drive folder you own.
+            <form id="folderForm"><input type="url" id="folderLink" required aria-label="Google Drive folder link" placeholder="https://drive.google.com/drive/folders/…"><button>Next</button></form></li>
+          <li>Copy the script made for that folder. <button id="copyScript" disabled>Copy script</button></li>
+          <li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">a new Apps Script project</a>, replace everything in the editor with the script, and save.</li>
+          <li>Choose Deploy → New deployment → Web app. Set “Execute as” to <b>Me</b> and “Who has access” to <b>Anyone</b> (Google in Romanian shows “Oricine” twice: choose the last one), then approve the access Google asks for.</li>
+          <li>Paste the web app link here.
+            <form id="urlForm"><input type="url" id="appUrl" required aria-label="Web app link" placeholder="https://script.google.com/macros/s/…/exec"><button>Connect</button></form></li>
+        </ol>
+      </details>
+    </section>
+  </div>
+</main>
+<div id="player"></div>
+
+<script>
+/*{{COMMON_JS}}*/
+const $ = id => document.getElementById(id);
+const player = new Player($('player'), {
+  loading: 'Loading:', failed: "This file couldn't be played.", speed: 'Speed', back: 'Back 15 seconds', forward: 'Forward 15 seconds'
+});
+let state = null, script = '';
+const shown = {};
+
+async function api(path, options) {
+  const response = await fetch('/api/' + path, options);
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new Error((body && typeof body.detail === 'string' && body.detail) || 'Something went wrong.');
+  return body;
+}
+const send = (path, data) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data || {}) });
+const say = error => { $('message').textContent = error ? error.message || String(error) : ''; };
+
+const STATUS = { waiting: 'Waiting', working: 'Converting', done: 'Done', error: 'Failed', cancelled: 'Cancelled' };
+
+function scanSummary(scan) {
+  const pages = n => `${n} ${n === 1 ? 'page' : 'pages'}`;
+  const parts = [];
+  if (scan.fast) parts.push(`${pages(scan.fast)} read by the fast reader`);
+  if (scan.model) parts.push(`${pages(scan.model)} read by AI`);
+  if (scan.unreadable.length) parts.push(`couldn't read page ${scan.unreadable.join(', ')}`);
+  return `Scanned document: ${parts.join(', ')}.`;
+}
+
+function drawScan(scan) {
+  const model = scan.model ? scan.model.replace(':', ' ').replace('-instruct', '') : '';
+  $('scanState').textContent = scan.problem || {
+    ready: `Ready: ${model}. It takes one to two minutes for each difficult page. Easy pages use the fast reader.`,
+    downloading: `Downloading ${model}: ${scan.percent}%`,
+    not_downloaded: `The best model for this computer is ${model}. Until it is downloaded, only the fast reader is used.`,
+    no_ollama: 'Install Ollama (ollama.com) to use this, then restart AudioCurs. Until then, only the fast reader is used.',
+    too_small: "This computer's graphics memory is too small for the AI model, so only the fast reader is used."
+  }[scan.state];
+  $('scanDownload').hidden = scan.state !== 'not_downloaded';
+  $('scanDownload').textContent = `Download the model (${scan.size})`;
+}
+
+function drawJob(job) {
+  const list = job.audio.map((part, n) => ({ title: part.title, url: () => `/api/jobs/${job.id}/audio/${n}` }));
+  const minutes = Math.max(1, Math.round(job.audio.reduce((sum, part) => sum + part.minutes, 0)));
+  const busy = job.status === 'waiting' || job.status === 'working';
+  return make('article', { className: 'doc' },
+    make('div', { className: 'head' }, make('h3', {}, job.name),
+      job.status === 'done' ? make('button', { onclick: () => send(`jobs/${job.id}/open`).catch(say) }, 'Open folder') : null,
+      busy && job.source === 'me' ? make('button', { onclick: () => send(`jobs/${job.id}/cancel`).catch(say) }, 'Cancel') : null),
+    make('p', { className: job.status === 'error' ? 'bad' : 'soft' },
+      job.error || STATUS[job.status] + (job.status === 'working' ? ` ${job.percent}%` : '') + (job.status === 'done' ? `, ${minutes} min` : '')),
+    job.status === 'working' ? make('progress', { max: 100, value: job.percent, 'aria-label': 'Progress' }) : null,
+    job.status === 'working' && job.detail.startsWith('reading') ? make('p', { className: 'soft' }, job.detail[0].toUpperCase() + job.detail.slice(1)) : null,
+    job.scan ? make('p', { className: 'soft' }, scanSummary(job.scan)) : null,
+    job.fell_back ? make('p', { className: 'soft' }, 'The online service stopped working partway, so some files use the offline voice.') : null,
+    ...job.audio.map((part, n) => make('div', { className: 'part' },
+      make('button', { 'aria-label': `Play ${part.title}`, onclick: () => player.play(list, n) }, 'Play'),
+      make('span', {}, `${part.title} `, make('span', { className: 'soft' }, `${part.minutes} min, ${part.engine}`)))));
+}
+
+function drawJobs(target, list) {
+  const now = JSON.stringify(list);
+  if (shown[target] === now) return;
+  shown[target] = now;
+  $(target).replaceChildren(...list.map(drawJob));
+  $(target + 'Section').hidden = !list.length;
+}
+
+function draw(first) {
+  $('engine').textContent = {
+    ready: 'Offline voices are ready.', failed: "The offline voices couldn't be downloaded. Check the internet connection and restart.",
+    loading: 'Preparing the offline voices. The first time this downloads about 400 MB.', not_loaded: ''
+  }[state.offline_engine];
+  drawScan(state.scan);
+  drawJobs('mine', state.jobs.filter(j => j.source === 'me'));
+  drawJobs('friends', state.jobs.filter(j => j.source === 'friend'));
+  const friend = state.friend;
+  $('friendState').textContent = friend.state === 'connected' ? 'Connected. New files are checked every 15 seconds.'
+    : friend.state === 'problem' ? friend.message : friend.link ? 'Connecting…' : 'Not set up yet.';
+  $('friendState').className = friend.state === 'connected' ? 'good' : friend.state === 'problem' ? 'bad' : 'soft';
+  $('connected').hidden = !friend.link;
+  $('friendLink').textContent = $('friendLink').href = friend.link || '';
+  $('friendPassword').textContent = (friend.password || '').replace(/(\d{4})(?=\d)/, '$1 ');
+  $('copyScript').disabled = !friend.prepared;
+  if (first) {
+    $('steps').open = !friend.link;
+    $('preferOnline').checked = state.choice.prefer_online;
+    $('split').value = state.choice.split;
+    $('scanModel').checked = state.scan.on;
+    voicePicker($('voices'), state.voices, state.choice, {
+      ro: 'Online, Romanian', multi: 'Online, multilingual', offline: 'Offline',
+      f: 'female', m: 'male', listen: 'Listen', stop: 'Stop', loading: '…', failed: say
+    }, id => `/api/samples/${id}`);
+  }
+}
+
+async function refresh() {
+  try {
+    const first = !state;
+    state = await api('state');
+    draw(first);
+  } catch (error) {
+    $('engine').textContent = 'AudioCurs is not running. Start it again, then reload this page.';
+  }
+}
+
+async function saveChoice() {
+  try {
+    await send('choice', {
+      online: pickedVoice($('voices'), 'online'), offline: pickedVoice($('voices'), 'offline'),
+      prefer_online: $('preferOnline').checked, split: $('split').value
+    });
+    say('');
+  } catch (error) { say(error); }
+}
+for (const id of ['voices', 'preferOnline', 'split']) $(id).addEventListener('change', saveChoice);
+
+async function convert(files) {
+  if (!files.length) return;
+  const form = new FormData();
+  for (const file of files) form.append('files', file);
+  form.append('offline_only', $('private').checked);
+  say('');
+  try { await api('convert', { method: 'POST', body: form }); } catch (error) { say(error); }
+  $('private').checked = false;
+  refresh();
+}
+$('choose').onclick = () => $('picker').click();
+$('picker').onchange = async () => { const files = [...$('picker').files]; $('picker').value = ''; await convert(files); };
+addEventListener('dragover', event => { event.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', event => { if (!event.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', event => { event.preventDefault(); $('drop').classList.remove('over'); convert([...event.dataTransfer.files]); });
+
+async function copy(button, text) {
+  const label = button.dataset.label || (button.dataset.label = button.textContent);
+  await navigator.clipboard.writeText(text);
+  button.textContent = 'Copied';
+  setTimeout(() => { button.textContent = label; }, 1800);
+}
+$('copyLink').onclick = () => copy($('copyLink'), state.friend.link).catch(say);
+$('copyScript').onclick = async () => {
+  try { await copy($('copyScript'), script || (await api('friend/script')).script); } catch (error) { say(error); }
+};
+$('scanModel').onchange = () => send('scan', { on: $('scanModel').checked }).catch(say);
+$('scanDownload').onclick = () => send('scan/download').then(refresh).catch(say);
+$('newPassword').onclick = () => send('friend/password').then(refresh).catch(say);
+$('folderForm').onsubmit = async event => {
+  event.preventDefault();
+  try { script = (await send('friend/prepare', { link: $('folderLink').value })).script; say(''); } catch (error) { say(error); }
+  refresh();
+};
+$('urlForm').onsubmit = async event => {
+  event.preventDefault();
+  try { await send('friend/connect', { link: $('appUrl').value }); say(''); $('steps').open = false; } catch (error) { say(error); }
+  refresh();
+};
+
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

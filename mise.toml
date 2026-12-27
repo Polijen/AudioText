@@ -1,0 +1,25 @@
+# Tools this project needs. `mise install` reads this file on Mac and Windows.
+[tools]
+python = "3.14"
+uv = "latest"
+
+[env]
+# Always use the Python that mise installed, never a random one found on the machine.
+UV_PYTHON_DOWNLOADS = "never"
+PYTHONUTF8 = "1"
+
+[tasks.start]
+description = "Start AudioCurs and open it in the browser"
+run = "uv run audiocurs"
+
+[tasks.test]
+description = "Run the automated tests"
+run = "uv run pytest -q"
+
+[tasks.page]
+description = "Rebuild the friend's page (docs/index.html) after changing it"
+run = "uv run python tools/build_page.py"
+
+[tasks.update]
+description = "Update the libraries to their newest compatible versions, then test"
+run = ["uv lock --upgrade", "uv sync", "uv run pytest -q"]
