@@ -2,7 +2,9 @@ Bine ai venit la AudioCurs. Aplicația transformă cursurile și prezentările �
 
 # Prima intrare
 
-Ai primit un link și o parolă din opt cifre. Deschide linkul pe telefon. Scrie parola în câmpul mare din mijlocul paginii, apoi apasă butonul galben, Intră. De obicei, telefonul ține minte parola, așa că o scrii o singură dată.
+Ai primit un link și o parolă din opt cifre. Deschide linkul pe telefon sau pe laptop. Scrie parola în câmpul mare din mijlocul paginii, apoi apasă butonul galben, Intră. De obicei, parola este ținută minte, așa că o scrii o singură dată pe fiecare dispozitiv.
+
+Pe telefon și pe laptop vezi aceleași documente. Poți trimite un curs de pe laptop și îl poți asculta apoi pe telefon.
 
 # Alegerea vocilor
 
@@ -14,7 +16,7 @@ La final, apasă butonul galben, Salvează vocile. Le poți schimba oricând, cu
 
 # Trimiterea unui document
 
-Apasă butonul mare și galben, Alege fișiere. Alege unul sau mai multe documente de pe telefon. Merg fișierele PDF, PowerPoint, Word și text. Așteaptă mesajul: Fișierele au fost trimise.
+Apasă butonul mare și galben, Alege fișiere. Alege unul sau mai multe documente. Merg fișierele PDF, PowerPoint, Word și text. Așteaptă mesajul: Fișierele au fost trimise.
 
 Dacă documentul este personal, pornește înainte comutatorul Document privat. Atunci se folosește doar vocea offline.
 
@@ -26,11 +28,17 @@ Un curs de douăzeci de minute este gata în aproximativ zece minute. Lecțiile 
 
 # Ascultarea
 
-Coboară la titlul Documentele tale. Lângă fiecare parte sunt două butoane. Ascultă pornește lecția imediat. Descarcă o salvează pe telefon, ca să o poți asculta oriunde, fără internet și cu pagina închisă.
+Coboară la titlul Documentele tale. Sub numele fiecărui curs este butonul galben, Ascultă. El pornește cursul de la început, iar părțile se redau una după alta.
 
-Dacă un curs are mai multe părți, deasupra lor este butonul Descarcă tot cursul. El salvează tot cursul într-un singur fișier. Fișierele descărcate se găsesc de obicei pe telefon, în folderul Descărcări.
+Sub el este butonul Descarcă tot cursul. El salvează cursul pe telefon, ca să îl poți asculta oriunde, fără internet și cu pagina închisă. Cursurile de peste două ore se salvează în mai multe fișiere. Le găsești de obicei în folderul Descărcări. La un document scurt, butonul se numește simplu, Descarcă.
 
-Când pornești o lecție, în partea de jos apare un player. Poți sări înapoi sau înainte cu cincisprezece secunde. Poți schimba și viteza: mai lent, normal sau mai rapid. Când se termină o parte, următoarea pornește singură.
+Dacă vrei doar o anumită parte, apasă butonul Arată părțile. Se deschide lista, iar fiecare parte are propriile butoane, Ascultă și Descarcă. Apasă Ascunde părțile ca să închizi lista.
+
+Când pornești o lecție, în partea de jos apare un player. Poți sări înapoi sau înainte cu cincisprezece secunde. Poți schimba și viteza: mai lent, normal sau mai rapid.
+
+# Ștergerea unui curs
+
+Când nu mai ai nevoie de un curs, îl poți șterge. Butonul Șterge este ultimul, la capătul listei de părți. La un document scurt, îl vezi direct sub Descarcă. Pagina te întreabă dacă ești sigur, așa că nu poți șterge din greșeală. Fișierele descărcate deja rămân la tine.
 
 # Documentele scanate
 

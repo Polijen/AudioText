@@ -24,6 +24,10 @@ button, .button { min-height: 68px; }
 .part > span { flex-basis: 100%; }
 .part button { flex: 1; }
 .all { width: 100%; }
+.parts { display: grid; gap: 18px; }
+.removal { border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 14px; }
+.removal .part { border: 0; padding: 0; }
+.danger { border-color: var(--bad); color: var(--bad); }
 #files { display: grid; gap: 20px; }
 </style>
 </head>
@@ -149,7 +153,7 @@ const player = new Player($('player'), {
   back: 'Înapoi 15 secunde', forward: 'Înainte 15 secunde'
 });
 
-let state = null, editing = false, shown = '';
+let state = null, editing = false;
 const voiceName = id => (VOICES.find(v => v.id === id) || { name: id }).name;
 
 function showVoices() {
@@ -162,23 +166,106 @@ function showVoices() {
 
 const STATUS = { waiting: 'În așteptare', working: 'Se transformă în audio', done: 'Gata', error: 'Nu a reușit' };
 
-function drawFile(job) {
-  const list = job.audio.map((part, n) => ({ title: part.title, url: () => partAudio(job, n).then(found => found.url) }));
-  return make('article', { className: 'doc' },
-    make('h3', {}, job.name),
-    make('p', { className: job.status === 'done' ? 'good' : job.status === 'error' ? 'bad' : '' },
-      STATUS[job.status] + (job.status === 'working' ? `, ${job.percent}%` : '') + (job.error ? `. ${job.error}` : '')),
-    job.status === 'working' ? make('progress', { max: 100, value: job.percent, 'aria-label': 'Progres' }) : null,
-    job.fellBack ? make('p', { className: 'soft' }, 'Serviciul online nu a mers până la capăt, așa că am folosit și vocea offline.') : null,
-    job.status === 'done' && job.audio.length > 1 ? make('button', { type: 'button', className: 'all', onclick: event => downloadAll(event.currentTarget, job) },
-      allLabel(job)) : null,
-    ...job.audio.map((part, n) => make('div', { className: 'part' },
-      make('span', {}, `${part.title} `, make('span', { className: 'soft' }, `(${Math.max(1, Math.round(part.minutes))} min)`)),
-      make('button', { type: 'button', className: 'primary', 'aria-label': `Ascultă ${part.title}`, onclick: () => player.play(list, n) }, 'Ascultă'),
-      make('button', { type: 'button', 'aria-label': `Descarcă ${part.title}`, onclick: event => download(event.currentTarget, list[n], part.file) }, 'Descarcă'))));
+const countParts = n => n === 1 ? '1 parte' : `${n}${n % 100 === 0 || n % 100 > 19 ? ' de' : ''} părți`;
+const minutes = parts => Math.max(1, Math.round(parts.reduce((sum, part) => sum + part.minutes, 0)));
+
+const opened = new Set(); // courses whose list of parts is open
+const playlists = new Map(); // one list per course, which grows while the course is still being converted
+const cards = new Map(); // what is on the page now
+
+function playlist(job) {
+  if (!playlists.has(job.id)) playlists.set(job.id, []);
+  const list = playlists.get(job.id);
+  list.splice(0, list.length, ...job.audio.map((part, n) => ({ title: part.title, url: () => partAudio(job, n).then(found => found.url) })));
+  return list;
 }
 
-const allLabel = job => `Descarcă tot cursul (${Math.max(1, Math.round(job.audio.reduce((sum, part) => sum + part.minutes, 0)))} min)`;
+function drawFile(job) {
+  const list = playlist(job), many = job.audio.length > 1, finished = job.status === 'done' || job.status === 'error';
+  const about = [STATUS[job.status] + (job.status === 'working' ? ` ${job.percent}%` : '')];
+  if (many) about.push(countParts(job.audio.length));
+  if (job.audio.length) about.push(`${minutes(job.audio)} min`);
+  const button = (text, action, props) => make('button', { type: 'button', ...props, onclick: event => action(event.currentTarget) }, text);
+  const saveOne = (n, props) => button('Descarcă', pressed => download(pressed, list[n], job.audio[n].file), props);
+  return make('article', { className: 'doc' },
+    make('h3', {}, job.name),
+    make('p', { className: job.status === 'done' ? 'good' : job.status === 'error' ? 'bad' : '' }, about.join(', ') + (job.error ? `. ${job.error}` : '')),
+    job.status === 'working' ? make('progress', { max: 100, value: job.percent, 'aria-label': 'Progres' }) : null,
+    job.fellBack ? make('p', { className: 'soft' }, 'Serviciul online nu a mers până la capăt, așa că am folosit și vocea offline.') : null,
+    list.length ? button('Ascultă', () => player.play(list, 0), { className: 'primary all', 'aria-label': `Ascultă ${job.name}` }) : null,
+    many && job.status === 'done' ? button(ALL, pressed => downloadAll(pressed, job), { className: 'all', 'aria-label': `${ALL}: ${job.name}` }) : null,
+    list.length === 1 ? saveOne(0, { className: 'all', 'aria-label': `Descarcă ${job.name}` }) : null,
+    ...(many ? partList(job, list, saveOne, button) : finished ? [removal(job)] : []));
+}
+
+function partList(job, list, saveOne, button) {
+  const box = make('div', { className: 'parts' },
+    ...job.audio.map((part, n) => make('div', { className: 'part' },
+      make('span', {}, `${part.title} `, make('span', { className: 'soft' }, `(${minutes([part])} min)`)),
+      button('Ascultă', () => player.play(list, n), { className: 'primary', 'aria-label': `Ascultă ${part.title}` }),
+      saveOne(n, { 'aria-label': `Descarcă ${part.title}` }))),
+    job.status === 'done' || job.status === 'error' ? removal(job) : null);
+  const toggle = button('', () => {
+    if (!opened.delete(job.id)) opened.add(job.id);
+    show();
+  }, { className: 'all' });
+  const show = () => {
+    box.hidden = !opened.has(job.id);
+    toggle.setAttribute('aria-expanded', String(!box.hidden));
+    toggle.textContent = box.hidden ? 'Arată părțile ▾' : 'Ascunde părțile ▴';
+  };
+  show();
+  return [toggle, box];
+}
+
+/** A delete button that asks first, on the page itself. */
+function removal(job) {
+  const box = make('div', { className: 'removal' });
+  const start = () => box.replaceChildren(make('button', { type: 'button', className: 'all', 'aria-label': `Șterge ${job.name}`, onclick: ask }, 'Șterge'));
+  const ask = () => {
+    const no = make('button', { type: 'button', onclick: () => { start(); box.firstChild.focus(); } }, 'Nu, păstrează');
+    const yes = make('button', { type: 'button', className: 'danger', onclick: async () => {
+      yes.disabled = no.disabled = true;
+      yes.textContent = 'Se șterge…';
+      try {
+        await call('remove', { id: job.id });
+        if (player.list === playlists.get(job.id)) player.close();
+        for (const key of [...audio.keys()].filter(k => k.startsWith(job.id + ' '))) {
+          audio.get(key).then(found => URL.revokeObjectURL(found.url), () => {});
+          audio.delete(key);
+        }
+        say(`Am șters: ${job.name}`);
+      } catch (error) {
+        explain(error);
+        start();
+      }
+      await refresh();
+    } }, 'Da, șterge');
+    box.replaceChildren(make('p', { role: 'alert' }, `Ștergi „${job.name}”? Se șterg documentul și toate înregistrările lui. Fișierele descărcate deja rămân pe telefon sau pe laptop.`),
+      make('div', { className: 'part' }, no, yes));
+    no.focus();
+  };
+  start();
+  return box;
+}
+
+/** Redraws only the courses that changed, so an open list and a screen reader keep their place. */
+function drawFiles() {
+  const ids = new Set(state.jobs.map(job => job.id));
+  for (const [id, card] of cards) if (!ids.has(id)) { card.node.remove(); cards.delete(id); }
+  state.jobs.forEach((job, place) => {
+    const now = JSON.stringify(job), old = cards.get(job.id);
+    let node = old && old.node;
+    if (!old || old.now !== now) {
+      node = drawFile(job);
+      if (old) old.node.replaceWith(node);
+      cards.set(job.id, { now, node });
+    }
+    if ($('files').children[place] !== node) $('files').insertBefore(node, $('files').children[place] || null);
+  });
+}
+
+const ALL = 'Descarcă tot cursul';
 const MAX_JOINED_MINUTES = 120;
 
 const save = (url, file) => make('a', { href: url, download: file }).click();
@@ -225,10 +312,10 @@ async function downloadAll(button, job) {
       setTimeout(() => URL.revokeObjectURL(url), 120000);
     }
     button.textContent = 'S-a descărcat';
-    setTimeout(() => { button.textContent = allLabel(job); }, 6000);
+    setTimeout(() => { button.textContent = ALL; }, 6000);
   } catch (error) {
     explain(error);
-    button.textContent = allLabel(job);
+    button.textContent = ALL;
   }
   button.disabled = false;
 }
@@ -257,11 +344,7 @@ function draw() {
   }
   $('filesSection').hidden = !state.jobs.length;
   $('folder').href = /^https:\/\/drive\.google\.com\//.test(state.folderUrl) ? state.folderUrl : 'https://drive.google.com';
-  const now = JSON.stringify(state.jobs);
-  if (now !== shown) { // redraw only on change, so a screen reader doesn't lose its place
-    shown = now;
-    $('files').replaceChildren(...state.jobs.map(drawFile));
-  }
+  drawFiles();
 }
 
 async function refresh() {

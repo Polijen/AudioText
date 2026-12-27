@@ -74,10 +74,17 @@ class Player {
     this.box = box;
     this.words = words;
     this.speed = 1;
-    this.audio.addEventListener('ended', () => { if (this.list[this.index + 1]) this.play(this.list, this.index + 1); });
+    this.audio.addEventListener('ended', () => { if (this.list && this.list[this.index + 1]) this.play(this.list, this.index + 1); });
     box.className = 'player';
     box.replaceChildren(this.title, this.audio, make('div', { className: 'row' }, jump(-15, words.back), jump(15, words.forward), ...this.speeds));
     box.hidden = true;
+  }
+
+  close() {
+    this.audio.pause();
+    this.audio.removeAttribute('src');
+    this.list = null;
+    this.box.hidden = true;
   }
 
   /** list: [{title, url: () => address or promise}] */

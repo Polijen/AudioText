@@ -11,7 +11,7 @@ const asFile = n => ({
   getBlob: () => ({ getBytes: () => n.bytes }), moveTo: folder => { n.parent = folder.getId(); }
 });
 const asFolder = n => ({
-  getId: () => n.id, getUrl: () => 'https://drive.google.com/drive/folders/' + n.id,
+  getId: () => n.id, setTrashed: v => { n.trashed = v; children(n.id, 'file').forEach(c => { c.trashed = v; }); }, getUrl: () => 'https://drive.google.com/drive/folders/' + n.id,
   getFoldersByName: name => iterator(children(n.id, 'folder').filter(c => c.name === name).map(asFolder)),
   getFilesByName: name => iterator(children(n.id, 'file').filter(c => c.name === name).map(asFile)),
   getFiles: () => iterator(children(n.id, 'file').map(asFile)),

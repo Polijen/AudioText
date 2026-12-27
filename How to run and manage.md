@@ -43,10 +43,15 @@ App folder on this Mac: `/Users/polijen/Disk_D/Random/audiocurs`
 1. Opens the link and types the password. The phone normally remembers it.
 2. Chooses one online and one offline voice.
 3. Presses "Alege fișiere" and sends documents (at most 35 MB each).
-4. Presses "Ascultă" to play a part, "Descarcă" to save a part, or "Descarcă tot cursul" to save the whole course.
+4. Presses "Ascultă" to play the whole course, or "Descarcă tot cursul" to save it.
    Saved files play without internet, with the page closed and with your laptop off.
+5. "Arată părțile" opens the list of parts (about 10 minutes each), to play or save just one.
+6. "Șterge", at the end of that list, removes the course from the page and moves its files to the Drive trash.
+   It asks first. Files that were already downloaded stay.
 
 **Good to know**
+- The same link and password work on every device, and all of them show the same documents. A file sent from a laptop can be
+  played on the phone.
 - Your friend can send files even when your laptop is off. They wait in Google Drive until you start the app.
 - For a file over 35 MB, put it by hand in the Drive folder `Random_Uni`, inside `1. De convertit`.
 - The page shows the 30 newest documents. Older MP3s stay in Drive, in `2. Audio`.
@@ -122,6 +127,16 @@ App folder on this Mac: `/Users/polijen/Disk_D/Random/audiocurs`
 - `tests`: automatic checks of the code.
 - `.venv`: the libraries. It is hidden, and the app rebuilds it if it is missing.
 - `mise.toml`, `pyproject.toml`, `uv.lock`: which Python and which libraries to use.
+
+
+**In Google Drive, inside `Random_Uni`** (don't rename or delete these four folders themselves)
+- `1. De convertit`: documents that are waiting. Leave them there; they move on by themselves.
+- `2. Audio`: finished MP3s, one folder per course. Your friend's page plays them from here.
+- `3. Originale`: the documents that were sent, after converting. You can delete these any time.
+- `Mostre de voce`: the voice samples. Leave them.
+
+To clear a course, use "Șterge" on the friend's page: it clears the list and Drive together. If you delete files only in Drive,
+the course stays on the page with buttons that no longer work.
 
 
 ## 8. Commands

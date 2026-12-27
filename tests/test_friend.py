@@ -133,9 +133,9 @@ def test_keys_are_checked(google):
 @pytest.mark.parametrize("session", ["", "made-up", None, {"a": 1}])
 def test_nothing_works_without_the_password(google, session):
     google.session = session
-    for action in ("state", "saveVoices", "upload", "audio", "sample"):
+    for action in ("state", "saveVoices", "upload", "audio", "sample", "remove"):
         with pytest.raises(RuntimeError, match="LOGIN_REQUIRED"):
-            call(google, action, name="a.txt", base64="", voice="f1", job="x", n=0, online="alina", offline="f1")
+            call(google, action, name="a.txt", base64="", voice="f1", job="x", id="x", n=0, online="alina", offline="f1")
 
 
 def test_guessing_the_password_is_stopped(google):
@@ -161,3 +161,29 @@ def test_too_many_waiting_files_are_refused(google):
         upload(google, f"{n}.txt")
     with pytest.raises(RuntimeError, match="prea multe"):
         upload(google, "31.txt")
+
+
+def test_removing_a_course_clears_the_page_and_drive_but_nothing_else(google, engines):
+    first, second = upload(google, "Curs 1.txt"), upload(google, "Curs 2.txt")
+    with pytest.raises(RuntimeError, match="încă în lucru"):
+        friend(google, "remove", id=first)
+    sync_once(google)
+    friend(google, "remove", id=first)
+    friend(google, "remove", id=first)  # pressed on two devices
+    [left] = friend(google, "state")["jobs"]
+    assert left["id"] == second and friend(google, "audio", job=second, n=0)
+    with pytest.raises(RuntimeError):
+        friend(google, "audio", job=first, n=0)
+    tree = google.get("/tree").json()
+    assert not [name for name in tree if "Curs 1" in name] and "3. Originale/Curs 2.txt" in tree
+    sync_once(google)
+    assert len(friend(google, "state")["jobs"]) == 1
+
+
+def test_failed_document_can_be_removed_even_when_its_file_is_gone(google, engines):
+    job = upload(google, "stricat.pdf", b"not a pdf")
+    sync_once(google)
+    friend(google, "remove", id=job)
+    assert friend(google, "state")["jobs"] == []
+    friend(google, "remove", id="../password")
+    google.session = call(google, "login", password=google.keys["password"])

@@ -30,7 +30,7 @@ function friend_(key, session, action, data) {
   if (key !== CONFIG.friendKey) throw new Error('Link incorect');
   if (action === 'login') return login_(data || {});
   if (typeof session !== 'string' || !session || !props_().getProperty('session_' + hash_(session))) throw new Error('LOGIN_REQUIRED');
-  const actions = { state: friendState_, saveVoices: saveVoices_, upload: upload_, audio: audio_, sample: sample_ };
+  const actions = { state: friendState_, saveVoices: saveVoices_, upload: upload_, audio: audio_, sample: sample_, remove: remove_ };
   if (!Object.prototype.hasOwnProperty.call(actions, action)) throw new Error('Unknown action');
   return actions[action](data || {});
 }
@@ -173,6 +173,19 @@ function audio_(data) {
   const raw = props_().getProperty('part_' + data.job + '_' + Number(data.n));
   if (!raw) throw new Error('Fișierul nu mai există');
   return Utilities.base64Encode(DriveApp.getFileById(JSON.parse(raw).id).getBlob().getBytes());
+}
+
+/** Moves a finished document and its audio to the Drive trash, where they stay for 30 days, and takes it off the page. */
+function remove_(data) {
+  locked_(() => {
+    const job = readJob_(String(data.id));
+    if (!job) return; // already removed on another device
+    if (job.status !== 'done' && job.status !== 'error') throw new Error('Documentul este încă în lucru. Îl poți șterge după ce este gata.');
+    const trash = find => { try { find().setTrashed(true); } catch (gone) { /* deleted by hand, or it belongs to someone else */ } };
+    if (job.folder) trash(() => DriveApp.getFolderById(job.folder));
+    trash(() => DriveApp.getFileById(job.id));
+    props_().getKeys().filter(k => k === 'job_' + job.id || k.indexOf('part_' + job.id + '_') === 0).forEach(k => props_().deleteProperty(k));
+  });
 }
 
 function sample_(data) {

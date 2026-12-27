@@ -37,8 +37,8 @@ script in your own Google account, which checks the password and uses one Drive 
 - `2. Audio`: finished MP3s.
 - `3. Originale`: documents that are finished.
 
-Finished lessons can be played on the page or saved on the phone: one part at a time, or the whole course as one MP3 (two hours at
-most per file, and a separate file for each voice).
+Finished lessons can be played on the page or saved: the whole course as one MP3 (two hours at most per file, and a separate file
+for each voice), or one part from the list under "Arată părțile". "Șterge" moves a course's files to the Drive trash.
 
 Your page shows the private link and an 8-digit password. The phone remembers the password. Ten wrong guesses block logging in for
 15 minutes. If the link or a phone is lost, press "New password": it logs every phone out.
